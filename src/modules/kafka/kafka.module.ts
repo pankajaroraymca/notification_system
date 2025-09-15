@@ -10,8 +10,8 @@ import { KafkaQueueService } from './kafka-queue.service';
                 transport: Transport.KAFKA,
                 options: {
                     client: {
-                        clientId: 'notification-producer',
-                        brokers: ['localhost:9092'], // Your Kafka brokers
+                        clientId: process.env.KAFKA_PRODUCER_CLIENT_ID,
+                        brokers: [process.env.KAFKA_BROKERS], // Your Kafka brokers
                     },
                     producer: {
                         // Optional: Add any Kafkajs producer options here

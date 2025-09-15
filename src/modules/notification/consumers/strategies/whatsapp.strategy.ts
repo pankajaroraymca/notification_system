@@ -19,8 +19,6 @@ export class WhatsappStrategy implements NotificationStrategy {
             //     to: `whatsapp:${payload.recipient}`,
             // });
 
-            throw new Error('Simulated failure for testing purposes');
-
             // Simulating a successful API call for this example
             const simulatedResponse = { messageId: `WH-${Date.now()}` };
             this.logger.log(`WhatsApp message sent successfully: ${JSON.stringify(simulatedResponse)}`);

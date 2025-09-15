@@ -6,8 +6,31 @@ import { NotificationRequest, OverallNotificationStatus } from './entities/notif
 import { AttemptStatus, NotificationAttemptLog } from './entities/notification-attempt-log.entity';
 import { NotificationStrategyFactory } from './strategies/notification-strategy.factory';
 import { KafkaQueueService } from '../../kafka/kafka-queue.service';
-import { trace } from 'console';
-import { RedisService } from '../cache/notification-cache.service';
+import { RedisService } from '../../cache/notification-cache.service';
+
+/*
+    This consumer processes notification jobs from the 'notification_queue' Kafka topic.
+    It implements a robust retry and fallback mechanism across multiple channels
+    based on priority and daily limits.
+
+    Key Features:
+    - Master Record: Each notification request has a master record in NotificationRequest table.
+    - Attempt Logs: Each attempt (success or failure) is logged in NotificationAttemptLog table.
+    - Channel Selection: For each attempt, only the channel matching the current priority is used.
+    - Daily Limits: Respects daily sending limits per channel using Redis for rate limiting.
+    - Fallback Logic: On failure, it retries with the next priority channel if available.
+    - Final Status: Updates the master record status to SENT or FAILED and publishes final status to another Kafka topic.
+
+    Error Handling:
+    - Catches all errors to prevent message reprocessing loops.
+    - Moves messages to a Dead Letter Queue (DLQ) if all channels fail or on critical errors.
+
+    Note: In a real-world scenario, sensitive credentials should be managed securely and not sent directly to consumers.
+
+    Future Improvements:
+    - Separate producer and consumer services for better scalability
+    - Enhanced error handling and retries
+*/
 
 @Controller()
 export class NotificationConsumer {
@@ -73,6 +96,8 @@ export class NotificationConsumer {
 
                 // Step 3: Execute the strategy for the selected channel
                 const strategy = this.strategyFactory.getStrategy(channelToTry.channelName);
+                // Get credentials for the channel from the payload
+                // In real-world, credentials should be fetched from secure vault or service
                 const credentials = data.credentials[channelToTry.channelName];
                 const result = await strategy.send({ recipient: data.mobile, message: data.renderedMessages[channelToTry.channelName], credentials });
 

@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { RedisService } from '../../cache/notification-cache.service';
+import { RedisService } from '../../../cache/notification-cache.service';
 
 @Controller('health')
 export class HealthController {

@@ -9,7 +9,7 @@ import { KafkaQueueService } from '../kafka/kafka-queue.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { HealthController } from './producers/controllers/health.controller';
 import { redisStore } from 'cache-manager-ioredis-yet'; // Using ioredis for better performance and features
-import { RedisService } from './cache/notification-cache.service';
+import { RedisService } from '../cache/notification-cache.service';
 import { Hospital } from '../hospital/entities/hospital.entity';
 import { NotificationTracking } from './producers/entities/notifications.entity';
 import { NotificationController } from './producers/controllers/notification.controller';

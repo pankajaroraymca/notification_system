@@ -6,11 +6,33 @@ import { v4 as uuidv4 } from 'uuid';
 import { CategoryChannelConfig } from './entities/category-channel-config.entity';
 import { NotificationRequestDto } from './dto/notification.dto';
 import { KafkaQueueService } from '../../kafka/kafka-queue.service';
-import { RedisService } from '../cache/notification-cache.service';
+import { RedisService } from '../../cache/notification-cache.service';
 import { NotificationTracking } from './entities/notifications.entity';
 import { NotificationStatus } from 'src/common/enums/helper.enum';
 import { CategoryChannelCredential } from './entities/creds.entity';
-import { from } from 'rxjs';
+
+
+/*
+    Notification Producer Service
+    - Handles incoming notification requests
+    - Determines the appropriate channels based on hospital category and priority
+    - Sends the notification request to Kafka for processing by consumers
+
+    Caching Strategy:
+    - Hospital Configs (category, channels) are cached in Redis for 1 hour
+    - This reduces DB load for frequent requests from the same hospital
+
+    Error Handling:
+    - If hospital or config not found, throws error
+    - Creates a FAILED tracking record if any step fails
+    - Logs all key actions for observability
+
+    Note: In a real-world scenario, sensitive credentials should be managed securely and not sent directly to consumers.
+
+    Future Improvements:
+    - Separate producer and consumer services for better scalability
+    - Enhanced error handling and retries
+*/
 
 @Injectable()
 export class NotificationProducerService {
@@ -39,8 +61,6 @@ export class NotificationProducerService {
             if (!hospitalConfig) {
                 throw new Error(`Hospital ${request.hospitalId} not found or not configured`);
             }
-
-            // console.log("Hospital Config:", hospitalConfig);
 
             const personalizationData = {
                 patientName: request.userName || 'Patient',
@@ -73,6 +93,8 @@ export class NotificationProducerService {
             await this.trackingRepo.save(trackingRecord);
 
             // 4. Create notification payload
+            // We should not send credentials of all channels to consumer. Consumer should request channels creds from common service or vault
+            // And cache it in mmemory for some time. But for simplicity, we are sending it here
             const notificationPayload = {
                 // kafka payload
                 id: uuidv4(), // Unique ID for Kafka key
@@ -153,6 +175,9 @@ export class NotificationProducerService {
         }
 
         // Get credentials for each channel
+        // Right Now , we are fetching only active credentials. In future, we can enhance this to fetch based on expiry or other criteria.
+        // Also, credentials should not be fetched from database, we should use credentials management service or vault in real world applications.
+        // But for simplicity, we are doing it this way.
         const credentials = {};
         for (const categoryChannel of categoryChannels) {
             const cred = await this.credentialsRepo.findOne({

@@ -5,8 +5,8 @@ export function getKafkaConfig(groupId: string): KafkaOptions {
     transport: Transport.KAFKA,
     options: {
       client: {
-        clientId: 'notification-service',
-        brokers: ['localhost:9092'], // change to your Kafka cluster
+        clientId: process.env.KAFKA_CLIENT_ID,
+        brokers: [process.env.KAFKA_BROKERS], // change to your Kafka cluster
       },
       consumer: {
         groupId, // each category consumer has different groupId

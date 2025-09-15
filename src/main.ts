@@ -11,8 +11,8 @@ async function bootstrap() {
   // Right now my producer and consumer are in the same service. In future they can be separated for better scalability.
   await app.startAllMicroservices();
 
-  await app.listen(process.env.PORT ?? 7500);
-  console.log("Server is running on http://localhost:7500");
+  await app.listen(process.env.PORT);
+  console.log(`Server is running on http://localhost:${process.env.PORT}`);
 
 }
 bootstrap();

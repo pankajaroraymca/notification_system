@@ -5,11 +5,18 @@ import { Repository } from 'typeorm';
 import { NotificationStatus } from 'src/common/enums/helper.enum';
 import { NotificationTracking } from './entities/notifications.entity';
 
-interface StatusUpdatePayload {
-    traceId: string; // This is the trace_id we saved
-    id: string; // This is the notification_id
-    status: 'sent' | 'failed';
-}
+/*
+    Notification Status Listener Service
+    - Listens to status updates from notification channels via Kafka
+    - Updates the NotificationTracking records in the database based on status updates
+    - Handles errors gracefully to avoid message reprocessing loops
+    - Logs all key actions for observability
+
+    Note: In a real-world scenario, this service could be part of a separate microservice dedicated to handling status updates.
+
+    Future Improvements:
+    - Implement more granular status updates (e.g., DELIVERED, READ)
+*/
 
 @Controller()
 export class NotificationStatusListenerService {

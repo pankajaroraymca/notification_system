@@ -23,13 +23,13 @@ import { NotificationChannel } from './modules/notification/producers/entities/n
     }),
     TypeOrmModule.forRoot({
       type: 'postgres', 
-      host: 'localhost',
+      host: process.env.DB_HOST,
       port: 5432,
-      username: 'postgres',
-      password: 'postgres',
-      database: 'iq',
+      username: process.env.DB_USERNAME,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_DATABASE,
       entities: [HospitalCategory, Hospital, User, NotificationChannel, CategoryChannelConfig, CategoryChannelCredential, NotificationTracking, NotificationRequest, NotificationAttemptLog],
-      schema: "backend",
+      schema: process.env.DB_SCHEMA || 'public',
       synchronize: true, // auto-create schema in dev (disable in prod!)
     }),
     TypeOrmModule.forFeature([HospitalCategory, Hospital, User, NotificationChannel, CategoryChannelConfig, CategoryChannelCredential, NotificationTracking, NotificationRequest, NotificationAttemptLog]),
